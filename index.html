@@ -6,14 +6,13 @@
 <title>My Playlist</title>
 <style>
   :root {
-    --bg:#07080f;
-    --card:rgba(255,255,255,.055);
-    --border:rgba(255,255,255,.11);
+    --bg:#06070d;
+    --card:rgba(255,255,255,.05);
+    --border:rgba(255,255,255,.1);
     --accent:#8b5cff; --accent2:#00e1ff; --accent3:#ff4fa3;
     --text:#f4f5ff; --muted:#9496b8;
   }
   * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
   body {
     margin:0; min-height:100vh; color:var(--text); background:var(--bg);
     font-family:'Segoe UI',Arial,sans-serif; overflow-x:hidden;
@@ -21,13 +20,13 @@
 
   /* ===== רקע מונפש ===== */
   .bg { position:fixed; inset:0; z-index:-1; overflow:hidden; }
-  .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; }
-  .b1 { width:520px; height:520px; background:#6d3bff; top:-140px; right:-120px; animation:float1 18s ease-in-out infinite; }
-  .b2 { width:460px; height:460px; background:#00b7ff; bottom:-160px; left:-120px; animation:float2 22s ease-in-out infinite; }
-  .b3 { width:380px; height:380px; background:#ff3d9a; top:40%; left:35%; opacity:.28; animation:float3 26s ease-in-out infinite; }
-  @keyframes float1 { 50% { transform:translate(-120px,140px) scale(1.15); } }
-  @keyframes float2 { 50% { transform:translate(160px,-120px) scale(1.2); } }
-  @keyframes float3 { 50% { transform:translate(-140px,-90px) scale(.85); } }
+  .blob { position:absolute; border-radius:50%; filter:blur(100px); opacity:.5; }
+  .b1 { width:560px; height:560px; background:#6d3bff; top:-160px; right:-120px; animation:f1 18s ease-in-out infinite; }
+  .b2 { width:500px; height:500px; background:#00b7ff; bottom:-180px; left:-140px; animation:f2 22s ease-in-out infinite; }
+  .b3 { width:400px; height:400px; background:#ff3d9a; top:42%; left:38%; opacity:.25; animation:f3 26s ease-in-out infinite; }
+  @keyframes f1 { 50% { transform:translate(-120px,140px) scale(1.15); } }
+  @keyframes f2 { 50% { transform:translate(160px,-120px) scale(1.2); } }
+  @keyframes f3 { 50% { transform:translate(-140px,-90px) scale(.85); } }
   .stars { position:absolute; inset:0;
     background-image:
       radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),
@@ -35,21 +34,21 @@
       radial-gradient(1.5px 1.5px at 160px 60px,#cfd8ff,transparent),
       radial-gradient(1px 1px at 230px 170px,#fff,transparent),
       radial-gradient(1.5px 1.5px at 300px 90px,#bfe9ff,transparent);
-    background-size:320px 220px; opacity:.5; animation:twinkle 5s ease-in-out infinite alternate;
+    background-size:320px 220px; opacity:.45; animation:tw 5s ease-in-out infinite alternate;
   }
-  @keyframes twinkle { to { opacity:.15; } }
+  @keyframes tw { to { opacity:.12; } }
 
-  .wrap { max-width:760px; margin:0 auto; padding:30px 16px 70px; }
+  .wrap { max-width:1000px; margin:0 auto; padding:30px 16px 70px; }
 
   header { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
   .logo {
-    width:54px; height:54px; border-radius:16px; display:grid; place-items:center; font-size:28px;
+    width:56px; height:56px; border-radius:17px; display:grid; place-items:center; font-size:29px;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
     box-shadow:0 10px 30px #8b5cff66; animation:pulse 3s ease-in-out infinite;
   }
   @keyframes pulse { 50% { box-shadow:0 10px 44px #00e1ff88; transform:scale(1.04); } }
   h1 {
-    margin:0; font-size:30px; letter-spacing:.4px;
+    margin:0; font-size:32px; letter-spacing:.4px;
     background:linear-gradient(90deg,#fff,#b9a8ff 60%,#7eeaff);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
@@ -62,277 +61,6 @@
     margin-bottom:18px;
   }
 
-  /* ===== נגן ===== */
-  #stage {
-    position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden;
-    background:linear-gradient(135deg,#1b1650,#0b0d1a);
-    display:grid; place-items:center;
-    box-shadow:0 0 0 1px var(--border), 0 18px 40px rgba(0,0,0,.5);
-  }
-  #stage .empty { color:var(--muted); text-align:center; font-size:15px; }
-  #stage .empty span { display:block; font-size:54px; margin-bottom:8px; animation:bob 2.5s ease-in-out infinite; }
-  @keyframes bob { 50% { transform:translateY(-8px); } }
-  #video { position:absolute; inset:0; display:none; }
-  #video iframe { width:100%; height:100%; border:0; }
-  audio { width:100%; margin-top:12px; display:none; }
-
-  .now { margin:16px 4px 4px; display:flex; align-items:center; gap:12px; min-height:28px; }
-  .eq { display:none; gap:3px; align-items:flex-end; height:20px; }
-  .eq i { width:4px; background:linear-gradient(var(--accent2),var(--accent)); border-radius:2px; animation:bar 1s infinite ease-in-out; }
-  .eq i:nth-child(1){ height:10px; animation-delay:0s }
-  .eq i:nth-child(2){ height:18px; animation-delay:.2s }
-  .eq i:nth-child(3){ height:8px;  animation-delay:.4s }
-  .eq i:nth-child(4){ height:15px; animation-delay:.1s }
-  @keyframes bar { 0%,100%{ transform:scaleY(.35) } 50%{ transform:scaleY(1) } }
-  .playing .eq { display:flex; }
-  #nowTitle { font-weight:700; font-size:18px; }
-
-  .controls { display:flex; justify-content:center; align-items:center; gap:16px; margin-top:14px; }
-  .ctl {
-    width:54px; height:54px; border-radius:50%; border:1px solid var(--border);
-    background:var(--card); color:var(--text); font-size:20px; cursor:pointer;
-    transition:.2s; display:grid; place-items:center;
-  }
-  .ctl:hover { transform:translateY(-3px); background:rgba(255,255,255,.15); }
-  .ctl.active { color:var(--accent2); border-color:var(--accent2); }
-  .ctl.big {
-    width:68px; height:68px; font-size:26px; border:0;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    box-shadow:0 12px 30px #8b5cff77;
-  }
-
-  /* ===== הוספה ===== */
-  .add { display:flex; gap:8px; flex-wrap:wrap; }
-  .add input {
-    flex:1; min-width:150px; padding:13px 15px; border-radius:14px;
-    border:1px solid var(--border); background:rgba(0,0,0,.28); color:var(--text); outline:none;
-    transition:.2s;
-  }
-  .add input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #8b5cff33; }
-  .add button {
-    padding:13px 22px; border:0; border-radius:14px; cursor:pointer; font-weight:700; color:#fff;
-    background:linear-gradient(135deg,var(--accent),var(--accent3)); transition:.2s;
-  }
-  .add button:hover { transform:translateY(-2px); filter:brightness(1.15); }
-
-  /* ===== רשימה ===== */
-  .listHead { display:flex; justify-content:space-between; align-items:center; margin:0 4px 10px; }
-  .listTitle { margin:0; font-size:15px; color:var(--text); letter-spacing:.5px; }
-  .count { font-size:12px; color:var(--muted); background:rgba(255,255,255,.08); padding:4px 10px; border-radius:20px; }
-  .song {
-    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:16px;
-    cursor:pointer; transition:.2s; border:1px solid transparent; margin-bottom:4px;
-  }
-  .song:hover { background:rgba(255,255,255,.08); transform:translateX(-3px); }
-  .song.active {
-    background:linear-gradient(135deg,#8b5cff33,#00e1ff1f);
-    border-color:#8b5cff99; box-shadow:0 6px 22px #8b5cff22;
-  }
-  .num {
-    width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
-    background:rgba(255,255,255,.09); font-size:14px; flex-shrink:0; font-weight:600;
-  }
-  .song.active .num { background:linear-gradient(135deg,var(--accent),var(--accent2)); }
-  .song .name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .x { opacity:.35; padding:6px 10px; border-radius:9px; transition:.2s; }
-  .x:hover { opacity:1; background:rgba(255,80,100,.25); }
-  .emptyList { text-align:center; color:var(--muted); padding:20px; }
-</style>
-</head>
-<body>
-<div class="bg">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-  <div class="stars"></div>
-</div>
-
-<div class="wrap">
-  <header>
-    <div class="logo">🎧</div>
-    <div>
-      <h1>My Playlist</h1>
-      <div class="sub">הפלייליסט האישי שלי</div>
-    </div>
-  </header>
-
-  <div class="card" id="playerCard">
-    <div id="stage">
-      <div class="empty" id="empty"><span>🎵</span>בחר שיר מהרשימה</div>
-      <div id="video"></div>
-    </div>
-    <audio id="audio" controls></audio>
-
-    <div class="now">
-      <div class="eq"><i></i><i></i><i></i><i></i></div>
-      <div id="nowTitle">—</div>
-    </div>
-
-    <div class="controls">
-      <button class="ctl" id="shuf" onclick="toggleShuffle()" title="ערבוב">🔀</button>
-      <button class="ctl" onclick="prev()" title="הקודם">⏮</button>
-      <button class="ctl big" onclick="playCurrent()" title="נגן">▶</button>
-      <button class="ctl" onclick="next()" title="הבא">⏭</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="add">
-      <input id="name" placeholder="שם השיר">
-      <input id="url" placeholder="קישור YouTube או mp3" dir="ltr">
-      <button onclick="addSong()">+ הוסף</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="listHead">
-      <h3 class="listTitle">רשימת שירים</h3>
-      <span class="count" id="count">0</span>
-    </div>
-    <div id="list"></div>
-  </div>
-</div>
-
-<script>
-// ===== השירים שלך =====
-// שורה שלא מילאת (PASTE_LINK) לא תוצג. מחליפים רק את הטקסט שבתוך המרכאות.
-const defaultSongs = [
-  { name: "ביטוח לאומי קאבר גראס", url: "https://youtu.be/BVtek2mFVbg?si=iIGikPcNqBFXNa3T" },
-  { name: "ילד רחוב",              url: "https://youtu.be/Uab6DikdP-g?si=vtNwMTUbqgPc6lu9" },
-  { name: "love me not",           url: "https://youtu.be/B8_SlrhmLok?si=LOMv25WvbCnbYa2B" },
-  { name: "505",  url: "https://youtu.be/dieKaY_GEDQ?si=byKIsTPvW3XPANsk" },
-  { name: "Bam Bam",  url: "https://youtu.be/kUxsJO57dy8?si=CYug0IiSpv36jxHo" },
-  { name: "אפוקליפסה מודעות עצמית",  url: "https://youtu.be/0JUHfB1-rms?si=W5KNI1uVt5-8X0ON" },
-  { name: "הכל ורוד",  url: "https://youtu.be/7CTMcob_jIE?si=_pPttvbqe-zT0cOg" },
-  { name: "שני ילדים",  url: "https://youtu.be/k1y2k-1IRPU?si=xSAMXbf19sZy-OH3" },
-  { name: "גולגול מנקות",  url: "https://youtu.be/fnp0aYw-w1E?si=DJ34r62m3ehp6Ovh" },
-  { name: "רוקד כל כך יפה", url: "https://youtu.be/1vPCM2YnUnI?si=1Cw3_HdqaG7tSoCF" },
-  { name: "דאון", url: "https://youtu.be/wyFfiEwpgtI?si=pRGy30GSXwz9eq4y" },
-  { name: "תן לי לבד", url: "https://youtu.be/3pM4g-tr-2U?si=bNYKORKUf8j20UMo" },
-  { name: "Shut up My moms", url: "https://youtu.be/HuJOVEaOrmw?si=5szpF8gyhKOHYeNr" },
-];
-// ======================
-
-const filled = defaultSongs.filter(s => s.url && !s.url.includes("PASTE_LINK"));
-let songs = JSON.parse(localStorage.getItem("songs_v2") || "null") || filled;
-let current = 0;
-let shuffle = false;
-let ytPlayer = null;
-let ytReady = false;
-
-const audio = document.getElementById("audio");
-const videoBox = document.getElementById("video");
-const list = document.getElementById("list");
-const empty = document.getElementById("empty");
-const card = document.getElementById("playerCard");
-const nowTitle = document.getElementById("nowTitle");
-const countEl = document.getElementById("count");
-
-const tag = document.createElement("script");
-tag.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(tag);
-window.onYouTubeIframeAPIReady = () => { ytReady = true; };
-
-function getYouTubeId(url) {
-  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
-function render() {
-  list.innerHTML = "";
-  countEl.textContent = songs.length + " שירים";
-  if (!songs.length) {
-    list.innerHTML = '<div class="emptyList">אין שירים עדיין. הוסף למעלה 🎶</div>';
-    return;
-  }
-  songs.forEach((s, i) => {
-    const div = document.createElement("div");
-    div.className = "song" + (i === current ? " active" : "");
-    const num = document.createElement("div");
-    num.className = "num"; num.textContent = i + 1;
-    const name = document.createElement("div");
-    name.className = "name"; name.textContent = s.name;
-    const x = document.createElement("div");
-    x.className = "x"; x.textContent = "✕";
-    x.onclick = (e) => { e.stopPropagation(); removeSong(i); };
-    div.append(num, name, x);
-    div.onclick = () => play(i);
-    list.appendChild(div);
-  });
-}
-
-function save() { localStorage.setItem("songs_v2", JSON.stringify(songs)); render(); }
-
-function addSong() {
-  const name = document.getElementById("name").value.trim();
-  const url = document.getElementById("url").value.trim();
-  if (!url) return;
-  songs.push({ name: name || url, url });
-  document.getElementById("name").value = "";
-  document.getElementById("url").value = "";
-  save();
-}
-
-function removeSong(i) {
-  songs.splice(i, 1);
-  if (current >= songs.length) current = 0;
-  save();
-}
-
-function stopAll() {
-  audio.pause();
-  audio.style.display = "none";
-  if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
-  videoBox.style.display = "none";
-}
-
-function play(i) {
-  if (!songs.length) return;
-  current = i;
-  const s = songs[i];
-  const id = getYouTubeId(s.url);
-  stopAll();
-  empty.style.display = "none";
-  nowTitle.textContent = s.name;
-  card.classList.add("playing");
-
-  if (id) {
-    if (!ytReady) { alert("הנגן עדיין נטען, נסה שוב בעוד רגע."); return; }
-    videoBox.style.display = "block";
-    if (ytPlayer) {
-      ytPlayer.loadVideoById(id);
-    } else {
-      videoBox.innerHTML = '<div id="yt"></div>';
-      ytPlayer = new YT.Player("yt", {
-        videoId: id, width: "100%", height: "100%",
-        playerVars: { autoplay: 1 },
-        events: { onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) next(); } }
-      });
-    }
-  } else {
-    audio.style.display = "block";
-    audio.src = s.url;
-    audio.play();
-  }
-  render();
-}
-
-function playCurrent() { play(current); }
-function next() {
-  if (!songs.length) return;
-  if (shuffle && songs.length > 1) {
-    let n; do { n = Math.floor(Math.random() * songs.length); } while (n === current);
-    play(n);
-  } else {
-    play((current + 1) % songs.length);
-  }
-}
-function prev() { if (songs.length) play((current - 1 + songs.length) % songs.length); }
-function toggleShuffle() {
-  shuffle = !shuffle;
-  document.getElementById("shuf").classList.toggle("active", shuffle);
-}
-
-audio.onended = next;
-render();
-</script>
-</body>
-</html>
+  /* ===== נגן: וידאו + בקרה זה לצד זה במחשב ===== */
+  .player { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; align-items:center; }
+  @media
