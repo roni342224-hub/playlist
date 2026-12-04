@@ -61,9 +61,11 @@
     margin-bottom:18px;
   }
 
-  /* ===== נגן: וידאו + בקרה זה לצד זה במחשב ===== */
-  .player { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; align-items:center; }
-  @media (max-width:760px) { .player { grid-template-columns:1fr; } }
+  /* ===== נגן: שם למעלה, קליפ באמצע, כפתורים למטה ===== */
+  .player { display:flex; flex-direction:column; align-items:center; gap:16px; max-width:760px; margin:0 auto; }
+  .player .main { width:100%; }
+  .titleBox { text-align:center; width:100%; }
+  .nowLabel { font-size:12px; color:var(--muted); letter-spacing:1px; }
 
   #stage {
     position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden;
@@ -78,9 +80,7 @@
   #video iframe { width:100%; height:100%; border:0; }
   audio { width:100%; margin-top:12px; display:none; }
 
-  .side { display:flex; flex-direction:column; gap:14px; }
-  .nowLabel { font-size:12px; color:var(--muted); letter-spacing:1px; }
-  .now { display:flex; align-items:center; gap:12px; min-height:30px; }
+  .now { display:flex; align-items:center; justify-content:center; gap:12px; min-height:30px; margin-top:6px; }
   .eq { display:none; gap:3px; align-items:flex-end; height:22px; }
   .eq i { width:4px; background:linear-gradient(var(--accent2),var(--accent)); border-radius:2px; animation:bar 1s infinite ease-in-out; }
   .eq i:nth-child(1){ height:10px; animation-delay:0s }
@@ -89,9 +89,9 @@
   .eq i:nth-child(4){ height:16px; animation-delay:.1s }
   @keyframes bar { 0%,100%{ transform:scaleY(.35) } 50%{ transform:scaleY(1) } }
   .playing .eq { display:flex; }
-  #nowTitle { font-weight:800; font-size:21px; line-height:1.3; }
+  #nowTitle { font-weight:800; font-size:22px; line-height:1.3; }
 
-  .controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .controls { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
   .ctl {
     width:50px; height:50px; border-radius:50%; border:1px solid var(--border);
     background:var(--card); color:var(--text); font-size:19px; cursor:pointer;
@@ -129,7 +129,10 @@
   }
   #search:focus { border-color:var(--accent); }
 
-  #list { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+  #list { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+  @media (max-width:900px) { #list { grid-template-columns:repeat(3, 1fr); } }
+  @media (max-width:600px) { #list { grid-template-columns:repeat(2, 1fr); } }
+
   .song {
     position:relative; padding:14px; border-radius:18px; cursor:pointer;
     background:rgba(255,255,255,.05); border:1px solid var(--border);
@@ -179,7 +182,15 @@
 
   <div class="card" id="playerCard">
     <div class="player">
-      <div>
+      <div class="titleBox">
+        <div class="nowLabel">מתנגן עכשיו</div>
+        <div class="now">
+          <div class="eq"><i></i><i></i><i></i><i></i></div>
+          <div id="nowTitle">—</div>
+        </div>
+      </div>
+
+      <div class="main">
         <div id="stage">
           <div class="empty" id="empty"><span>🎵</span>בחר שיר מהרשימה</div>
           <div id="video"></div>
@@ -187,18 +198,11 @@
         <audio id="audio" controls></audio>
       </div>
 
-      <div class="side">
-        <div class="nowLabel">מתנגן עכשיו</div>
-        <div class="now">
-          <div class="eq"><i></i><i></i><i></i><i></i></div>
-          <div id="nowTitle">—</div>
-        </div>
-        <div class="controls">
-          <button class="ctl" id="shuf" onclick="toggleShuffle()" title="ערבוב">🔀</button>
-          <button class="ctl" onclick="prev()" title="הקודם">⏮</button>
-          <button class="ctl big" onclick="playCurrent()" title="נגן">▶</button>
-          <button class="ctl" onclick="next()" title="הבא">⏭</button>
-        </div>
+      <div class="controls">
+        <button class="ctl" id="shuf" onclick="toggleShuffle()" title="ערבוב">🔀</button>
+        <button class="ctl" onclick="prev()" title="הקודם">⏮</button>
+        <button class="ctl big" onclick="playCurrent()" title="נגן">▶</button>
+        <button class="ctl" onclick="next()" title="הבא">⏭</button>
       </div>
     </div>
   </div>
@@ -242,7 +246,7 @@ const defaultSongs = [
 // ======================
 
 const filled = defaultSongs.filter(s => s.url && !s.url.includes("PASTE_LINK"));
-let songs = JSON.parse(localStorage.getItem("songs_v3") || "null") || filled;
+let songs = JSON.parse(localStorage.getItem("songs_v4") || "null") || filled;
 let current = 0;
 let shuffle = false;
 let ytPlayer = null;
@@ -302,7 +306,7 @@ function render() {
   }
 }
 
-function save() { localStorage.setItem("songs_v3", JSON.stringify(songs)); render(); }
+function save() { localStorage.setItem("songs_v4", JSON.stringify(songs)); render(); }
 
 function addSong() {
   const name = document.getElementById("name").value.trim();
