@@ -2,56 +2,151 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Playlist</title>
 <style>
-  body { background:#0f1222; color:#fff; font-family:sans-serif; max-width:600px; margin:40px auto; padding:0 16px; }
-  input { padding:10px; border-radius:8px; border:0; width:55%; }
+  body { background:#0f1222; color:#fff; font-family:sans-serif; max-width:640px; margin:30px auto; padding:0 16px; }
+  h1 { margin-bottom:16px; }
+  #video { width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000; display:none; }
+  #video iframe { width:100%; height:100%; border:0; }
+  audio { width:100%; margin:12px 0; display:none; }
+  .controls { display:flex; gap:8px; margin:12px 0; }
   button { padding:10px 14px; border:0; border-radius:8px; background:#4b5cff; color:#fff; cursor:pointer; }
+  .add { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0; }
+  .add input { padding:10px; border-radius:8px; border:0; flex:1; min-width:140px; }
   .song { padding:12px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; }
   .song:hover { background:#1c2140; }
   .song.active { background:#2b3270; }
-  audio { width:100%; margin:20px 0; }
+  .x { opacity:.6; }
 </style>
 </head>
 <body>
   <h1>🎵 My Playlist</h1>
-  <audio id="player" controls></audio>
-  <div>
+
+  <div id="video"></div>
+  <audio id="audio" controls></audio>
+
+  <div class="controls">
+    <button onclick="prev()">⏮ Previous</button>
+    <button onclick="next()">Next ⏭</button>
+  </div>
+
+  <div class="add">
     <input id="name" placeholder="Song name">
-    <input id="url" placeholder="Direct .mp3 link">
+    <input id="url" placeholder="YouTube link or .mp3 link">
     <button onclick="addSong()">Add</button>
   </div>
+
   <div id="list"></div>
 
 <script>
-let songs = JSON.parse(localStorage.getItem("songs") || "[]");
+// ===== כאן מדביקים את 3 השירים =====
+// אפשר קישור של YouTube (גם עם ?si=...) או קישור/שם קובץ mp3
+const defaultSongs = [
+  { name: "ביטוח לאומי קאבר גראס", url: "https://youtu.be/BVtek2mFVbg?si=iIGikPcNqBFXNa3T" },
+  { name: "ילד רחוב", url: "https://youtu.be/Uab6DikdP-g?si=vtNwMTUbqgPc6lu9" },
+  { name: "love me not", url: "https://youtu.be/B8_SlrhmLok?si=LOMv25WvbCnbYa2B" },
+];
+// ====================================
+
+let songs = JSON.parse(localStorage.getItem("songs") || "null") || defaultSongs;
 let current = 0;
-const player = document.getElementById("player");
+let ytPlayer = null;
+let ytReady = false;
+
+const audio = document.getElementById("audio");
+const videoBox = document.getElementById("video");
 const list = document.getElementById("list");
+
+// טעינת YouTube API
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady = () => { ytReady = true; };
+
+function getYouTubeId(url) {
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
 
 function render() {
   list.innerHTML = "";
   songs.forEach((s, i) => {
     const div = document.createElement("div");
     div.className = "song" + (i === current ? " active" : "");
-    div.innerHTML = `<span>${s.name}</span><span onclick="event.stopPropagation(); removeSong(${i})">✕</span>`;
+    const label = document.createElement("span");
+    label.textContent = (i + 1) + ". " + s.name;
+    const x = document.createElement("span");
+    x.className = "x";
+    x.textContent = "✕";
+    x.onclick = (e) => { e.stopPropagation(); removeSong(i); };
+    div.append(label, x);
     div.onclick = () => play(i);
     list.appendChild(div);
   });
 }
+
 function save() { localStorage.setItem("songs", JSON.stringify(songs)); render(); }
+
 function addSong() {
   const name = document.getElementById("name").value.trim();
   const url = document.getElementById("url").value.trim();
-  if (!name || !url) return;
-  songs.push({ name, url });
+  if (!url) return;
+  songs.push({ name: name || url, url });
   document.getElementById("name").value = "";
   document.getElementById("url").value = "";
   save();
 }
-function removeSong(i) { songs.splice(i, 1); save(); }
-function play(i) { current = i; player.src = songs[i].url; player.play(); render(); }
-player.onended = () => play((current + 1) % songs.length);
+
+function removeSong(i) {
+  songs.splice(i, 1);
+  if (current >= songs.length) current = 0;
+  save();
+}
+
+function stopAll() {
+  audio.pause();
+  audio.style.display = "none";
+  if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+  videoBox.style.display = "none";
+}
+
+function play(i) {
+  if (!songs.length) return;
+  current = i;
+  const s = songs[i];
+  const id = getYouTubeId(s.url);
+  stopAll();
+
+  if (id) {
+    if (!ytReady) { alert("YouTube player is still loading, try again in a second."); return; }
+    videoBox.style.display = "block";
+    if (ytPlayer) {
+      ytPlayer.loadVideoById(id);
+    } else {
+      videoBox.innerHTML = '<div id="yt"></div>';
+      ytPlayer = new YT.Player("yt", {
+        videoId: id,
+        width: "100%",
+        height: "100%",
+        playerVars: { autoplay: 1 },
+        events: {
+          onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) next(); }
+        }
+      });
+    }
+  } else {
+    audio.style.display = "block";
+    audio.src = s.url;
+    audio.play();
+  }
+  render();
+}
+
+function next() { play((current + 1) % songs.length); }
+function prev() { play((current - 1 + songs.length) % songs.length); }
+
+audio.onended = next;
 render();
 </script>
 </body>
